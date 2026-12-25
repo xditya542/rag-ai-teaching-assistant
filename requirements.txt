@@ -1,6 +1,11 @@
+streamlit
 pandas
 numpy
 scikit-learn
 joblib
 requests
 ollama
+openai-whisper
+youtube-transcript-api
+pypdf
+python-pptx

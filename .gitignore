@@ -1,23 +1,19 @@
-# Virtual environment (very large, never push)
 .venv/
 venv/
-
-# Python cache
 __pycache__/
 *.pyc
-
-# Lecture data (large / private, not for GitHub)
 audios/
 jsons/
+new_jsons/
 unused/
+user_videos/
+library/
 embeddings.joblib
-
-# Generated output files
+merged_embeddings.joblib
 output.json
 prompt.txt
 response.txt
-
-# Editor / OS files
+chat_history.txt
 .vscode/
 .DS_Store
 Thumbs.db

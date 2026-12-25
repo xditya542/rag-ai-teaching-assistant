@@ -11,7 +11,7 @@ for filename in os.listdir("jsons"):
             data = json.load(f)
             new_chunks = []
             num_chunks = len(data['chunks'])
-            num_groups = math.ceil(num_chunks/n)
+            num_groups = math.ceil(num_chunks/chunks_group_size)
 
             for i in range(num_groups):
                 start_idx = i*chunks_group_size
@@ -29,5 +29,5 @@ for filename in os.listdir("jsons"):
 
             #Save file without double .json
             os.makedirs("new_jsons", exist_ok=True)
-            with open(os.path.join("newjsons", filename), "w", encoding="utf-8") as json_file:
+            with open(os.path.join("new_jsons", filename), "w", encoding="utf-8") as json_file:
                 json.dump({"chunks": new_chunks, "text": data["text"]}, json_file, indent=4)

@@ -26,12 +26,15 @@ def create_embedding(text_list, batch_size=20):
     return all_embeddings
 
 
-jsons = os.listdir("jsons")  # List all the jsons 
+# Agar 04_merge_chunks.py chala hai to merged chunks (new_jsons) use karo,
+# warna original jsons folder use karo
+json_folder = "new_jsons" if os.path.isdir("new_jsons") and os.listdir("new_jsons") else "jsons"
+jsons = os.listdir(json_folder)  # List all the jsons
 my_dicts = []
 chunk_id = 0
 
 for json_file in jsons:
-    with open(f"jsons/{json_file}") as f:
+    with open(f"{json_folder}/{json_file}") as f:
         content = json.load(f)
     print(f"Creating Embeddings for {json_file}")
     embeddings = create_embedding([c['text'] for c in content['chunks']])
