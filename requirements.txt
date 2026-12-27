@@ -9,3 +9,4 @@ openai-whisper
 youtube-transcript-api
 pypdf
 python-pptx
+python-docx

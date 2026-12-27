@@ -99,28 +99,45 @@ def fetch_youtube_transcript(video_id):
         return []
 
 
-def transcript_to_chunks(snippets, video_id, title, group_size=5):
-    """Caption ke chhote tukdon ko 5-5 ke group mein jod kar chunks banao."""
+def transcript_to_chunks(snippets, video_id, title, max_words=170, overlap_words=40):
+    """Captions ko bade overlap wale chunks mein jodo.
+
+    Pehle 5-5 caption ke chhote tukde bante the, isliye answer mein
+    sirf keyword wali line aati thi. Ab har chunk lagbhag 170 words ka
+    hai aur agla chunk 40 words peeche se shuru hota hai, taaki LLM ko
+    poora context mile aur wo proper answer bana sake.
+    """
+    words = []  # (word, start, end)
+    for snippet in snippets:
+        text = snippet["text"].replace("\n", " ").strip()
+        start = float(snippet["start"])
+        end = start + float(snippet.get("duration", 0))
+        for word in text.split():
+            words.append((word, start, end))
     rows = []
-    for i in range(0, len(snippets), group_size):
-        group = snippets[i:i + group_size]
-        text = " ".join(s["text"].replace("\n", " ").strip() for s in group).strip()
-        if not text:
-            continue
-        start = group[0]["start"]
-        end = group[-1]["start"] + group[-1]["duration"]
+    if not words:
+        return pd.DataFrame(rows)
+    step = max(1, max_words - overlap_words)
+    for i in range(0, len(words), step):
+        group = words[i:i + max_words]
+        if len(group) < 8 and rows:
+            break
         rows.append(
             {
                 "number": f"YT-{video_id[:6]}",
                 "title": title,
-                "start": start,
-                "end": end,
-                "text": text,
+                "start": group[0][1],
+                "end": group[-1][2],
+                "text": " ".join(w for w, _, _ in group),
                 "embedding": [0.0] * 384,
                 "youtube_url": f"https://www.youtube.com/watch?v={video_id}",
                 "youtube_id": video_id,
+                "source_type": "youtube",
+                "source_label": "",
             }
         )
+        if i + max_words >= len(words):
+            break
     return pd.DataFrame(rows)
 
 

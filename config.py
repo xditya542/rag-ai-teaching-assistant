@@ -4,22 +4,22 @@ LANGUAGES = {
     "English": {
         "instruction": "Answer in English only.",
         "format": "This topic is covered in Video #<video_number> - <video_title>, at <start_fmt>.",
-        "unrelated": "I can only answer questions related to the course.",
+        "unrelated": "This answer was not found in the added source.",
     },
     "Hindi": {
         "instruction": "Answer in Hindi (Devanagari script) only. Keep the video title in its original English.",
         "format": "यह टॉपिक वीडियो #<video_number> - <video_title> में <start_fmt> पर कवर किया गया है।",
-        "unrelated": "मैं केवल इस course से जुड़े सवालों के जवाब दे सकता हूँ।",
+        "unrelated": "इस source में इस सवाल का जवाब नहीं मिला।",
     },
     "Hinglish": {
         "instruction": "Answer in Hinglish (Hindi written in Roman/English letters) only. Keep the video title in its original English.",
         "format": "Ye topic Video #<video_number> - <video_title> me <start_fmt> par cover kiya gaya hai.",
-        "unrelated": "Main sirf is course se jude sawalon ke jawab de sakta hu.",
+        "unrelated": "Is source mein is question ka answer nahi mila.",
     },
     "Marathi": {
         "instruction": "Answer in Marathi (Devanagari script) only. Keep the video title in its original English.",
         "format": "हा टॉपिक व्हिडिओ #<video_number> - <video_title> मध्ये <start_fmt> वर कव्हर केला आहे.",
-        "unrelated": "मी फक्त या course शी संबंधित प्रश्नांची उत्तरे देऊ शकतो.",
+        "unrelated": "या source मध्ये या प्रश्नाचे उत्तर मिळाले नाही.",
     },
 }
 

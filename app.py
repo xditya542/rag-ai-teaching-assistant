@@ -7,7 +7,7 @@ answer deta hai, source proof (video timestamp / page number) ke saath.
 Features:
     - Course lectures se question-answer (Whisper + BGE-M3 + Qwen2.5, Ollama)
     - Koi bhi YouTube lecture link add karo -> summary + usi se question
-    - PDF notes / PPT / TXT add karo
+    - PDF / DOCX notes, PPT / TXT add karo
     - Summary, Detailed Notes, Key Points, Quiz, Flashcards
     - Topic Mind Map
     - Hindi / Hinglish / Marathi / English answers
@@ -21,7 +21,7 @@ File structure:
     rag_engine.py        search, prompt, answer generation
     mindmap.py           mind map feature
     youtube_lecture.py   YouTube link se captions/chunks
-    document_loader.py   PDF/PPT/TXT se chunks
+    document_loader.py   PDF/DOCX/PPT/TXT se chunks
     summarizer.py        summary, quiz, flashcards
     voice_input.py       bol kar question
     library.py           subject-wise college library
@@ -312,6 +312,9 @@ with tab_ask:
                 "answer": answer,
                 "results": results,
                 "prompt": prompt,
+                "search_mode": search_mode,
+                "used_llm": used_llm,
+                "model": selected_model,
             }
 
         last = st.session_state.last_answer
@@ -332,6 +335,17 @@ with tab_ask:
                 unsafe_allow_html=True,
             )
 
+            if last.get("used_llm"):
+                st.caption(
+                    f"🔎 Search: {last.get('search_mode', '')}  |  "
+                    f"🤖 Answer model: {last.get('model', '')}"
+                )
+            else:
+                st.warning(
+                    "⚠️ Ollama answer model offline hai, isliye proper "
+                    "answer nahi bana. Ollama start karke sidebar mein "
+                    "model select karo, phir dobara pucho."
+                )
             youtube_link = str(top.get("youtube_url") or "")
             if youtube_link:
                 watch_url = f"{youtube_link}&t={int(float(top['start']))}s"
@@ -381,7 +395,7 @@ with tab_ask:
 with tab_add:
     st.markdown("### ➕ Apna Lecture / Notes Add Karo")
     st.caption(
-        "NotebookLM ki tarah: YouTube lecture ka link daalo ya PDF/PPT notes "
+        "NotebookLM ki tarah: YouTube lecture ka link daalo ya PDF/DOCX notes "
         "upload karo. System usko padh kar summary dega, phir tum usi source "
         "se question puch sakte ho — answer source proof ke saath milega."
     )
@@ -444,9 +458,9 @@ with tab_add:
                 )
                 st.markdown(st.session_state.summary_output)
 
-    st.markdown("#### 📄 PDF Notes / PPT / TXT Upload")
+    st.markdown("#### 📄 PDF / DOCX Notes, PPT / TXT Upload")
     uploaded = st.file_uploader(
-        "File choose karo", type=["pdf", "pptx", "txt"]
+        "File choose karo", type=["pdf", "docx", "pptx", "txt"]
     )
     if uploaded is not None and st.button("⚙️ Process Document"):
         try:
@@ -476,8 +490,8 @@ with tab_add:
                 st.markdown(st.session_state.summary_output)
         except ImportError:
             st.error(
-                "PDF/PPT library install nahi hai. Terminal mein chalao: "
-                "python -m pip install pypdf python-pptx"
+                "Document library install nahi hai. Terminal mein chalao: "
+                "python -m pip install pypdf python-docx python-pptx"
             )
         except Exception as error:
             st.error(f"Document process nahi ho paya: {error}")
