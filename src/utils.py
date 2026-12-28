@@ -1,6 +1,6 @@
 """Chhote helper functions jo har feature mein kaam aate hain."""
 
-from config import FOLLOW_UP_WORDS
+from .config import FOLLOW_UP_WORDS
 
 
 def format_timestamp(seconds):

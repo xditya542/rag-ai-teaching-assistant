@@ -8,7 +8,7 @@ important hisse chun kar diye jate hain, taaki feature kabhi band na ho.
 import json
 import re
 
-from config import LANGUAGES
+from .config import LANGUAGES
 
 try:
     import ollama

@@ -60,27 +60,35 @@ Qwen2.5 answer + source proof (video + time / page)
 If Ollama is offline, the app still works with TF-IDF search and
 extractive answers, so the demo never fully stops.
 
-## Project Files
+## Project Structure
 
-| File | Purpose |
-| --- | --- |
-| `app.py` | Streamlit web UI (main file to run) |
-| `config.py` | Languages, preset questions, model and subject settings |
-| `models.py` | Classes from the class diagram (LectureVideo, SourceReference, etc.) |
-| `rag_engine.py` | Knowledge base loading, retrieval, prompt, answer generation |
-| `mindmap.py` | Topic mind map feature |
-| `youtube_lecture.py` | Add a YouTube lecture by link (captions based) |
-| `document_loader.py` | PDF / PPT / TXT to chunks with page numbers |
-| `summarizer.py` | Summary, key points, quiz and flashcards |
-| `voice_input.py` | Ask a question by speaking (Whisper) |
-| `library.py` | Subject-wise college library |
-| `ui_components.py` | CSS design and HTML helpers |
-| `utils.py` | Timestamp and follow-up question helpers |
-| `01_mp3_to_json.py` | Lecture audio (MP3) to timestamped transcript JSON |
-| `02_preprocess_json.py` | Transcript chunks to BGE-M3 embeddings (`embeddings.joblib`) |
-| `03_process_incoming.py` | Terminal question answering |
-| `04_merge_chunks.py` | Merge small transcript chunks into bigger chunks |
-| `renaming_files.py` | Helper to rename lecture files in order |
+```text
+rag-ai-teaching-assistant/
+|-- app.py                  Streamlit entry point (run this file)
+|-- requirements.txt        Python libraries
+|-- src/                    Application code
+|   |-- config.py           Languages, models and subject settings
+|   |-- models.py           Classes from the class diagram
+|   |-- rag_engine.py       Knowledge base, retrieval and answer generation
+|   |-- mindmap.py          Topic mind map feature
+|   |-- youtube_lecture.py  Add a YouTube lecture by link
+|   |-- document_loader.py  PDF / DOCX / PPT / TXT to chunks
+|   |-- summarizer.py       Summary, quiz and flashcards
+|   |-- voice_input.py      Ask a question by speaking
+|   |-- library.py          Subject-wise college library
+|   |-- ui_components.py    CSS design and HTML helpers
+|   `-- utils.py            Small helper functions
+|-- scripts/                Lecture preparation pipeline
+|   |-- 01_mp3_to_json.py       Audio to timestamped transcript
+|   |-- 02_preprocess_json.py   Transcript chunks to embeddings
+|   |-- 03_process_incoming.py  Terminal question answering
+|   |-- 04_merge_chunks.py      Merge small transcript chunks
+|   `-- renaming_files.py       Rename lecture files in order
+`-- docs/                   Project notes
+```
+
+Lecture audio, transcripts and `embeddings.joblib` are kept locally and
+are not committed to GitHub because of their size.
 
 ## How to Run
 
@@ -116,9 +124,9 @@ Lecture audio files and embeddings are not included in this repository
 because of their size. To build them locally:
 
 1. Keep lecture MP3 files in the `audios/` folder.
-2. Run `01_mp3_to_json.py` to create transcripts in `jsons/`.
-3. Run `04_merge_chunks.py` to merge small chunks into `new_jsons/`.
-4. Run `02_preprocess_json.py` to create `embeddings.joblib`.
+2. Run `python scripts/01_mp3_to_json.py` to create transcripts in `jsons/`.
+3. Run `python scripts/04_merge_chunks.py` to merge small chunks into `new_jsons/`.
+4. Run `python scripts/02_preprocess_json.py` to create `embeddings.joblib`.
 5. Run the app — the course lectures will appear automatically.
 
 ## Hardware

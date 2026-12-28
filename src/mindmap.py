@@ -11,9 +11,9 @@ import re
 
 import streamlit as st
 
-from config import ANSWER_MODEL
-from ui_components import render_html
-from utils import format_timestamp
+from .config import ANSWER_MODEL
+from .ui_components import render_html
+from .utils import format_timestamp
 
 try:
     import ollama

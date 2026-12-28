@@ -15,19 +15,11 @@ Features:
     - College Library: subject-wise saare sources ek jagah
     - Chat history aur follow-up questions
 
-File structure:
-    config.py            languages, models, subjects settings
-    models.py            PPT class diagram wali classes
-    rag_engine.py        search, prompt, answer generation
-    mindmap.py           mind map feature
-    youtube_lecture.py   YouTube link se captions/chunks
-    document_loader.py   PDF/DOCX/PPT/TXT se chunks
-    summarizer.py        summary, quiz, flashcards
-    voice_input.py       bol kar question
-    library.py           subject-wise college library
-    ui_components.py     design/CSS
-    utils.py             chhote helpers
-    01..04 pipeline      audio -> transcript -> embeddings
+Project structure:
+    app.py               Streamlit entry point (run this file)
+    src/                 application code (RAG engine, features, UI)
+    scripts/             lecture pipeline: audio -> transcript -> embeddings
+    docs/                project notes
 
 Run:
     python -m streamlit run app.py
@@ -40,22 +32,22 @@ import os
 import pandas as pd
 import streamlit as st
 
-from config import (
+from src.config import (
     ANSWER_MODEL,
     DEFAULT_SUBJECTS,
     LANGUAGES,
     PRESET_QUESTIONS,
     SUMMARY_STYLES,
 )
-from document_loader import document_to_chunks
-from library import list_subjects, load_source, load_subject, save_source
-from mindmap import (
+from src.document_loader import document_to_chunks
+from src.library import list_subjects, load_source, load_subject, save_source
+from src.mindmap import (
     mindmap_concepts,
     mindmap_fallback,
     mindmap_with_llm,
     render_mindmap,
 )
-from rag_engine import (
+from src.rag_engine import (
     build_prompt,
     find_audio,
     find_knowledge_bases,
@@ -64,11 +56,11 @@ from rag_engine import (
     ollama_models,
     retrieve,
 )
-from summarizer import generate_flashcards, generate_quiz, summarize_source
-from ui_components import inject_styles, render_html
-from utils import format_timestamp, is_follow_up
-from voice_input import transcribe_audio
-from youtube_lecture import (
+from src.summarizer import generate_flashcards, generate_quiz, summarize_source
+from src.ui_components import inject_styles, render_html
+from src.utils import format_timestamp, is_follow_up
+from src.voice_input import transcribe_audio
+from src.youtube_lecture import (
     extract_youtube_id,
     fetch_youtube_title,
     fetch_youtube_transcript,
