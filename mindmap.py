@@ -61,6 +61,122 @@ CONCEPT_MAP = {
 }
 CONCEPT_MAP["js"] = CONCEPT_MAP["javascript"]
 
+# Clean one-line notes. A subtopic is shown only when it is found in the
+# lecture chunks, but the note itself is a proper short explanation --
+# never a raw transcript fragment like "so here I gave margin...".
+CLEAN_NOTES = {
+    # CSS
+    "inline css": "style written inside a single HTML tag",
+    "internal css": "style written in a style tag in the same page",
+    "external css": "style written in a separate .css file",
+    "style tag": "tag used to write CSS inside the HTML page",
+    "element selector": "selects all elements of one tag type",
+    "class selector": "selects elements by class name, starts with a dot",
+    "id selector": "selects one element by id, starts with #",
+    "universal selector": "selects every element on the page",
+    "margin": "space outside the border of an element",
+    "padding": "space inside the border, around the content",
+    "border": "line around the padding and content",
+    "content": "the actual text or image inside the box",
+    "font-family": "sets which font the text uses",
+    "font size": "sets how big the text appears",
+    "text align": "aligns text left, center or right",
+    "color": "sets the text or background colour",
+    "cascade": "later and stronger rules override earlier ones",
+    "specificity": "decides which rule wins when rules conflict",
+    "important": "forces a rule to win over others",
+    "width": "sets the horizontal size of an element",
+    "height": "sets the vertical size of an element",
+    "vh": "unit based on screen height",
+    "vw": "unit based on screen width",
+    "rem": "unit based on the root font size",
+    "em": "unit based on the parent font size",
+    "display block": "takes the full width, starts on a new line",
+    "display inline": "takes only needed width, stays in the line",
+    "inline-block": "stays in line but accepts width and height",
+    "display none": "hides the element completely",
+    "position relative": "moves element from its normal place",
+    "position absolute": "places element relative to its parent",
+    "position fixed": "stays fixed on screen while scrolling",
+    "position sticky": "sticks after scrolling to a point",
+    "flexbox": "one-direction layout for rows or columns",
+    "justify-content": "aligns flex items along the main axis",
+    "align-items": "aligns flex items across the main axis",
+    "flex-direction": "sets row or column direction in flexbox",
+    "css grid": "two-direction layout with rows and columns",
+    "grid-template": "defines grid rows and columns",
+    "grid gap": "space between grid rows and columns",
+    "media query": "applies styles for a screen size",
+    "breakpoint": "screen width where layout changes",
+    "responsive": "layout adjusts to mobile and desktop",
+    # HTML
+    "doctype": "tells the browser this is an HTML5 page",
+    "html tag": "root tag that wraps the whole page",
+    "head tag": "holds page information, not visible content",
+    "body tag": "holds all visible page content",
+    "heading": "titles from h1 biggest to h6 smallest",
+    "paragraph": "block of normal text",
+    "h1": "the biggest heading tag",
+    "p tag": "tag used for a paragraph",
+    "anchor tag": "creates a clickable link",
+    "href": "attribute that holds the link address",
+    "image tag": "shows an image on the page",
+    "img": "tag used to add an image",
+    "unordered list": "bullet list without numbers",
+    "ordered list": "numbered list",
+    "table": "shows data in rows and columns",
+    "row span": "merges table cells across rows",
+    "form": "collects user input and submits it",
+    "input tag": "field where user types data",
+    "label": "name shown for an input field",
+    "placeholder": "hint text inside an empty input",
+    "semantic": "tags that describe their meaning",
+    "header": "top section of a page",
+    "footer": "bottom section of a page",
+    "nav": "section with navigation links",
+    "article": "self-contained piece of content",
+    "entities": "special codes for symbols like < and >",
+    "code tag": "shows computer code text",
+    "pre tag": "shows text exactly as written",
+    "quotation": "tags for quoted text",
+    "audio tag": "plays audio on the page",
+    "video tag": "plays video on the page",
+    "iframe": "embeds another page inside this page",
+    "media": "audio, video and image content",
+    # JavaScript
+    "variable": "named box that stores a value",
+    "let": "declares a variable that can change",
+    "const": "declares a value that cannot change",
+    "var": "old way to declare a variable",
+    "string": "text value in quotes",
+    "number": "numeric value",
+    "boolean": "true or false value",
+    "null": "intentionally empty value",
+    "undefined": "variable declared but no value given",
+    "operator": "symbol that performs an operation",
+    "arithmetic": "plus, minus, multiply, divide operations",
+    "comparison": "compares two values, gives true or false",
+    "logical": "AND, OR, NOT operations",
+    "if else": "runs code based on a condition",
+    "condition": "test that is true or false",
+    "switch": "chooses one case from many values",
+    "for loop": "repeats code a fixed number of times",
+    "while loop": "repeats code while condition is true",
+    "do while": "runs once, then repeats while true",
+    "function": "reusable block of code",
+    "return": "sends a value back from a function",
+    "parameter": "input a function receives",
+    "argument": "actual value passed to a function",
+    "array": "list of values in one variable",
+    "object": "collection of key-value pairs",
+    "push": "adds an item at the end of an array",
+    "pop": "removes the last item of an array",
+    "dom": "page structure JavaScript can change",
+    "document": "object representing the whole page",
+    "getelementbyid": "finds an element by its id",
+    "queryselector": "finds an element using a CSS selector",
+}
+
 
 def _best_chunk_for_term(df, term):
     """Term ke liye sabse achha lecture chunk dhundho (title match ko zyada weight)."""
@@ -69,7 +185,9 @@ def _best_chunk_for_term(df, term):
     for _, row in df.iterrows():
         text = str(row["text"]).lower()
         title = str(row["title"]).lower()
-        score = text.count(term) * 2 + (5 if term in title else 0)
+        hits = len(re.findall(r"\b" + re.escape(term) + r"\b", text))
+        title_hit = bool(re.search(r"\b" + re.escape(term) + r"\b", title))
+        score = hits * 2 + (5 if title_hit else 0)
         # Bahut chhote tukde (2-3 shabd) note ke kaam ke nahi hote
         if len(text.split()) >= 8:
             score += 1
@@ -79,18 +197,12 @@ def _best_chunk_for_term(df, term):
 
 
 def _note_from_chunk(text, term):
-    """Chunk se wo hissa nikalo jahan term aaya hai, saaf short note ke roop mein."""
-    clean = " ".join(str(text).split())
-    idx = clean.lower().find(term.lower())
-    if idx == -1:
-        snippet = clean[:90]
-    else:
-        start = max(0, idx - 25)
-        snippet = clean[start:start + 95]
-        if start > 0 and " " in snippet:
-            snippet = snippet.split(" ", 1)[1]  # aadha kata shabd hatao
-    snippet = snippet.strip(" .")
-    return snippet + ("..." if len(snippet) >= 90 else "")
+    """Clean short note for a subtopic.
+
+    Known concepts get a proper one-line explanation. Unknown terms get
+    no note instead of a raw transcript fragment.
+    """
+    return CLEAN_NOTES.get(term.strip().lower(), "")
 
 
 def mindmap_concepts(topic, df):
@@ -140,8 +252,7 @@ def mindmap_fallback(topic, results):
     for (number, title), group in results.groupby(["number", "title"], sort=False):
         children = []
         for _, row in group.head(3).iterrows():
-            words = str(row["text"]).strip().split()
-            note = " ".join(words[:7]) + ("..." if len(words) > 7 else "")
+            note = "covered in this part of the lecture"
             children.append(
                 {
                     "name": f"{row['start_fmt']}",
@@ -165,7 +276,7 @@ def mindmap_with_llm(topic, results, models, model_name=None):
     prompt = f"""From these lecture chunks about "{topic}", make a mind map.
 Use ONLY topics actually present in the chunks. Maximum 5 branches, maximum 4 children per branch.
 Reply with ONLY valid JSON in this exact shape, no extra text:
-{{"topic": "{topic}", "branches": [{{"name": "branch name", "children": [{{"name": "subtopic", "note": "2 to 5 word note", "video": "video number", "timestamp": "start_fmt"}}]}}]}}
+{{"topic": "{topic}", "branches": [{{"name": "branch name", "children": [{{"name": "subtopic", "note": "clean 6 to 12 word explanation in your own words, never copy transcript phrases like I will or so here", "video": "video number", "timestamp": "start_fmt"}}]}}]}}
 
 Chunks:
 {records.to_json(orient="records")}
@@ -196,10 +307,15 @@ def render_mindmap(data):
                     f'Video #{html.escape(str(child["video"]))} · '
                     f'{html.escape(str(child.get("timestamp", "")))}</span>'
                 )
+            note = str(child.get("note", "")).strip()
+            note_html = (
+                f' <span style="color:#64748b;">— {html.escape(note)}</span>'
+                if note
+                else ""
+            )
             children_html.append(
-                f'<div><b>{html.escape(str(child.get("name", "")))}</b> '
-                f'<span style="color:#94a3b8;">— {html.escape(str(child.get("note", "")))}</span>'
-                f"{source}</div>"
+                f'<div><b>{html.escape(str(child.get("name", "")))}</b>'
+                f"{note_html}{source}</div>"
             )
         branch_html.append(
             f"""
